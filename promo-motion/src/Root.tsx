@@ -1,0 +1,13 @@
+import React from 'react';
+import {Composition} from 'remotion';
+import {Promo} from './Promo';
+import tl from './timeline.json';
+import {cargarFuentes} from './fonts';
+
+cargarFuentes();
+
+export const Root: React.FC = () => (
+  <>
+    <Composition id="ZyraPromo" component={Promo} durationInFrames={tl.duracion * tl.fps} fps={tl.fps} width={1920} height={1080} />
+  </>
+);
