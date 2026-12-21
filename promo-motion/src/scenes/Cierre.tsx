@@ -5,6 +5,7 @@ import {C, F, limeA} from '../theme';
 import {Fondo} from '../components/Fondo';
 import {LogoZ, IconoApp} from '../components/Logo';
 import {IPhone} from '../components/IPhone';
+import {useVertical, vx, vy} from '../formato';
 
 const N = 52;
 const RAYOS = Array.from({length: N}, (_, i) => {
@@ -23,11 +24,12 @@ const ZC = {x: 960, y: 400};
 
 export const Cierre: React.FC = () => {
   const t = useT();
+  const V = useVertical();
   const zIn = spring(t - 0.92, {stiff: 180, damp: 15});
   const flash = Math.max(0, 1 - Math.abs(t - 1.0) / 0.25);
   const mueve = ease.inOutCubic(p(t, 3.6, 4.4));
-  const gx = lerp(0, -380, mueve);
-  const gs = lerp(1, 0.86, mueve);
+  const gx = V ? 0 : lerp(0, -380, mueve);
+  const gs = V ? lerp(1, 0.96, mueve) : lerp(1, 0.86, mueve);
   const tel = ease.outExpo(p(t, 3.75, 4.7));
   const badge = ease.outExpo(p(t, 4.05, 4.7));
   const fin = ease.inCubic(p(t, 6.55, 7.0));
@@ -75,7 +77,7 @@ export const Cierre: React.FC = () => {
             );
           })}
         </div>
-        <div style={{position: 'absolute', top: 740, width: 1920, display: 'flex', justifyContent: 'center', gap: 26}}>
+        <div style={{position: 'absolute', top: 740, left: V ? vx(60) : 0, width: V ? 960 : 1920, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', columnGap: 26}}>
           {[
             ['TU', 2.0, C.text],
             ['EQUIPO,', 2.12, C.text],
@@ -91,14 +93,19 @@ export const Cierre: React.FC = () => {
           })}
         </div>
         {badge > 0 && (
-          <div style={{position: 'absolute', top: 890, width: 1920, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 36, opacity: badge, transform: `translateY(${(1 - badge) * 30}px)`}}>
+          <div style={{position: 'absolute', top: V ? vy(1430) : 890, width: 1920, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 36, opacity: badge, transform: `translateY(${(1 - badge) * 30}px) scale(${V ? 1.3 : 1})`}}>
             <Img src={staticFile('brand/badge-es.svg')} style={{height: 100}} />
-            <div style={{fontFamily: F.body, fontWeight: 800, fontSize: 44, color: C.text, letterSpacing: '0.04em'}}>zyrapadel.com</div>
+            <div style={{display: 'flex', flexDirection: 'column', gap: 4}}>
+              <div style={{fontFamily: F.display, fontSize: 46, lineHeight: 1, color: C.lime, letterSpacing: '0.02em'}}>
+                YA DISPONIBLE EN <span style={{textTransform: 'none'}}>iOS</span>
+              </div>
+              <div style={{fontFamily: F.body, fontWeight: 800, fontSize: 34, color: C.text, letterSpacing: '0.04em'}}>zyrapadel.com</div>
+            </div>
           </div>
         )}
       </div>
 
-      {tel > 0 && (
+      {!V && tel > 0 && (
         <div style={{position: 'absolute', left: 1330, top: 120 + (1 - tel) * 900, perspective: 1600, opacity: 1 - fin}}>
           <div style={{transform: `rotateY(${keys(t, [[3.75, -30], [7, -14]], ease.outCubic)}deg) rotateX(6deg) rotateZ(3deg)`}}>
             <IPhone w={400}>

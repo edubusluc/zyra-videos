@@ -4,7 +4,8 @@ import {useT, p, ease, keys, clamp} from '../anim';
 import {C, F, limeA} from '../theme';
 import {Pista, PISTA_W, PISTA_H} from '../components/Pista';
 import {Fondo} from '../components/Fondo';
-import {BURBUJAS} from './burbujas';
+import {BURBUJAS, burbujas} from './burbujas';
+import {useVertical, vx, vy} from '../formato';
 import {Avatar} from '../components/Jugador';
 
 export const CAM_SABADO = {
@@ -21,7 +22,7 @@ export const Escenario: React.FC<{rx: number; rz: number; s: number; cy: number;
   </AbsoluteFill>
 );
 
-const Pelota: React.FC<{t: number}> = ({t}) => {
+const Pelota: React.FC<{t: number; oy: number}> = ({t, oy}) => {
   // cae hasta el centro en 0,5 s, rebota y se desvanece
   if (t > 1.15) return null;
   const yCaida = keys(t, [[0, -260], [0.5, 600]], ease.inCubic);
@@ -32,12 +33,12 @@ const Pelota: React.FC<{t: number}> = ({t}) => {
   const squash = t > 0.47 && t < 0.56 ? 1 - 0.25 * Math.sin(p(t, 0.47, 0.56) * Math.PI) : 1;
   return (
     <>
-      <div style={{position: 'absolute', left: 960 - 60 * sombra, top: 640, width: 120 * sombra, height: 22 * sombra, borderRadius: '50%', background: 'rgba(0,0,0,0.6)', filter: 'blur(6px)', opacity: op}} />
+      <div style={{position: 'absolute', left: 960 - 60 * sombra, top: 640 + oy, width: 120 * sombra, height: 22 * sombra, borderRadius: '50%', background: 'rgba(0,0,0,0.6)', filter: 'blur(6px)', opacity: op}} />
       <div
         style={{
           position: 'absolute',
           left: 960 - 34,
-          top: y - 34 + 34,
+          top: y + oy,
           width: 68,
           height: 68,
           borderRadius: '50%',
@@ -57,7 +58,7 @@ const Pelota: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-const Onda: React.FC<{t: number}> = ({t}) => {
+const Onda: React.FC<{t: number; oy: number}> = ({t, oy}) => {
   const k = p(t, 0.5, 1.4);
   if (k <= 0 || k >= 1) return null;
   return (
@@ -65,7 +66,7 @@ const Onda: React.FC<{t: number}> = ({t}) => {
       style={{
         position: 'absolute',
         left: 960 - 400 * ease.outCubic(k),
-        top: 668 - 70 * ease.outCubic(k),
+        top: 668 + oy - 70 * ease.outCubic(k),
         width: 800 * ease.outCubic(k),
         height: 140 * ease.outCubic(k),
         borderRadius: '50%',
@@ -118,12 +119,15 @@ export const BurbujaMsg: React.FC<{b: (typeof BURBUJAS)[number]; k: number; t: n
 
 export const Sabado: React.FC = () => {
   const t = useT();
+  const V = useVertical();
+  const oy = V ? 40 : 0;
+  const BS = burbujas(V);
   const rx = keys(t, CAM_SABADO.rx);
   const rz = keys(t, CAM_SABADO.rz);
-  const s = keys(t, CAM_SABADO.s, ease.inOutSine);
+  const s = keys(t, CAM_SABADO.s, ease.inOutSine) * (V ? 1.25 : 1);
   const draw = ease.inOutCubic(p(t, 0.75, 3.1));
   const blur = 5 * ease.inCubic(p(t, 5.2, 8.0));
-  const vy = 600;
+  const camY = 600 + oy;
   const lineas = [
     {txt: <>SÁBADO.</>, t0: 0.5},
     {txt: <><span style={{color: C.lime}}>10</span> JUGADORES.</>, t0: 1.97},
@@ -133,12 +137,12 @@ export const Sabado: React.FC = () => {
   return (
     <AbsoluteFill>
       <Fondo glow={0.05 + 0.05 * draw} glowY={58} />
-      <Escenario rx={rx} rz={rz} s={s} cy={vy} blur={blur}>
+      <Escenario rx={rx} rz={rz} s={s} cy={camY} blur={blur}>
         <Pista draw={draw} walls={p(t, 2.2, 3.4)} glow={1} />
       </Escenario>
-      <Onda t={t} />
-      <Pelota t={t} />
-      <div style={{position: 'absolute', left: 120, top: 250, opacity: 1 - salidaTexto, transform: `translateY(${-40 * salidaTexto}px)`}}>
+      <Onda t={t} oy={oy} />
+      <Pelota t={t} oy={oy} />
+      <div style={{position: 'absolute', left: V ? vx(72) : 120, top: V ? vy(300) : 250, opacity: 1 - salidaTexto, transform: `translateY(${-40 * salidaTexto}px)`}}>
         {lineas.map((l, i) => {
           const k = ease.outExpo(p(t, l.t0, l.t0 + 0.6));
           if (k <= 0) return <div key={i} style={{height: 150}} />;
@@ -149,13 +153,13 @@ export const Sabado: React.FC = () => {
           );
         })}
       </div>
-      {BURBUJAS.map((b, i) => {
+      {BS.map((b, i) => {
         const k = clamp((t - b.t) / 0.28);
         if (k <= 0) return null;
         return <BurbujaMsg key={i} b={b} k={k} t={t} i={i} />;
       })}
       {/* oscurecido del congelado final */}
-      <AbsoluteFill style={{background: 'rgba(0,0,0,1)', opacity: 0.25 * p(t, 8.0, 8.5)}} />
+      <AbsoluteFill style={{background: 'rgba(0,0,0,1)', opacity: 0.25 * p(t, 8.0, 8.5), ...(V ? {top: -420, bottom: -420} : {})}} />
     </AbsoluteFill>
   );
 };

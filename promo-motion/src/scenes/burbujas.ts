@@ -13,7 +13,7 @@ const TEXTOS = [
 
 export type Burbuja = {x: number; y: number; t: number; texto: string; der: boolean; escala: number; n: number};
 
-export const BURBUJAS: Burbuja[] = TEXTOS.map((texto, i) => {
+const H: Burbuja[] = TEXTOS.map((texto, i) => {
   const k = i / TEXTOS.length;
   return {
     texto,
@@ -26,3 +26,14 @@ export const BURBUJAS: Burbuja[] = TEXTOS.map((texto, i) => {
     n: 1 + Math.floor(rnd(i * 9.9) * 14),
   };
 });
+
+// Vertical: rejilla de 2 columnas y más filas, en coordenadas del lienzo virtual (pantalla + 420 / - 420).
+const V: Burbuja[] = H.map((b, i) => ({
+  ...b,
+  x: 420 + (i < 12 ? 290 + (i % 2) * 460 + (rnd(i * 3.1) - 0.5) * 80 : 250 + rnd(i * 3.1) * 560),
+  y: -420 + (i < 12 ? 830 + Math.floor(i / 2) * 135 + (rnd(i * 7.7 + 1) - 0.5) * 40 : 300 + rnd(i * 7.7 + 1) * 1300),
+  escala: b.escala * 0.95,
+}));
+
+export const BURBUJAS = H;
+export const burbujas = (vertical: boolean) => (vertical ? V : H);

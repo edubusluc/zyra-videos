@@ -9,6 +9,7 @@ import {Club} from '../components/Club';
 import {IPhone} from '../components/IPhone';
 import {ZPlana} from '../components/Logo';
 import {PAREJAS, suma, fmt} from '../datos';
+import {useVertical, vx, vy} from '../formato';
 
 export const tPareja = (i: number) => 1.75 + i * 0.36;
 
@@ -31,10 +32,16 @@ export const CartelPareja: React.FC<{i: number; k: number; fuera?: number}> = ({
 
 export const Parejas: React.FC = () => {
   const t = useT();
+  const V = useVertical();
+  const tit = V ? {left: vx(72), top: vy(250)} : {left: 160, top: 112};
+  const tsz = V ? 74 : 96;
   const rx = keys(t, [[0, 66], [1.6, 56], [8, 54]], ease.inOutCubic);
   const rz = keys(t, [[0, -6], [3.6, 2], [8, 0]], ease.inOutSine);
-  const s = keys(t, [[0, 0.78], [1.6, 0.98], [3.6, 1.0], [4.4, 0.9], [7.3, 0.9], [8, 0.95]], ease.inOutCubic);
-  const tx = keys(t, [[0, 260], [3.6, -40], [4.6, -330], [7.3, -330], [8, 0]], ease.inOutCubic);
+  const s = V
+    ? keys(t, [[0, 0.54], [1.6, 0.65], [3.6, 0.66], [4.4, 0.6], [7.3, 0.6], [8, 0.665]], ease.inOutCubic)
+    : keys(t, [[0, 0.78], [1.6, 0.98], [3.6, 1.0], [4.4, 0.9], [7.3, 0.9], [8, 0.95]], ease.inOutCubic);
+  const tx = V ? 0 : keys(t, [[0, 260], [3.6, -40], [4.6, -330], [7.3, -330], [8, 0]], ease.inOutCubic);
+  const cyV = keys(t, [[0, vy(980)], [3.6, vy(980)], [4.4, vy(640)], [7.3, vy(640)], [8, vy(1000)]], ease.inOutCubic);
   const draw = ease.inOutCubic(p(t, 0.0, 1.0));
   const barrido = p(t, 1.5, 2.9);
   const tel = ease.outExpo(p(t, 3.55, 4.4));
@@ -46,25 +53,25 @@ export const Parejas: React.FC = () => {
   return (
     <AbsoluteFill>
       <Fondo glow={0.06} glowY={70} />
-      <Club rx={rx} rz={rz} s={s} tx={tx} cy={640} draw={draw} etiquetas={p(t, 0.6, 1.2)} luz={[0, luz2, 0, 0, 0]} blur={blur} cartel={(i) => <CartelPareja i={i} k={spring(t - tPareja(i), {stiff: 210, damp: 17})} fuera={ease.inCubic(p(t, 7.35 + i * 0.05, 7.8 + i * 0.05))} />} />
+      <Club rx={rx} rz={rz} s={s} tx={tx} cy={V ? cyV : 640} draw={draw} etiquetas={p(t, 0.6, 1.2)} luz={[0, luz2, 0, 0, 0]} blur={blur} cartel={(i) => <CartelPareja i={i} k={spring(t - tPareja(i), {stiff: 210, damp: 17})} fuera={ease.inCubic(p(t, 7.35 + i * 0.05, 7.8 + i * 0.05))} />} />
       {/* barrido de alineación sugerida */}
       {barrido > 0 && barrido < 1 && (
-        <div style={{position: 'absolute', top: 0, bottom: 0, left: -300 + barrido * 2500, width: 220, background: `linear-gradient(90deg, transparent, ${limeA(0.22)}, transparent)`, transform: 'skewX(-14deg)'}} />
+        <div style={{position: 'absolute', left: (V ? 300 : -300) + barrido * (V ? 1400 : 2500), width: 220, top: V ? -420 : 0, bottom: V ? -420 : 0, background: `linear-gradient(90deg, transparent, ${limeA(0.22)}, transparent)`, transform: 'skewX(-14deg)'}} />
       )}
-      <Titular desde={0.15} hasta={1.55} size={96} style={{left: 160, top: 112}}>
+      <Titular desde={0.15} hasta={1.55} size={tsz} style={tit}>
         Parejas
       </Titular>
-      <Titular desde={1.6} hasta={3.9} size={96} style={{left: 160, top: 112}}>
+      <Titular desde={1.6} hasta={3.9} size={tsz} style={tit}>
         Alineación <span style={{color: C.lime}}>sugerida</span>
       </Titular>
-      <Titular desde={4.0} hasta={7.75} size={96} style={{left: 160, top: 112}}>
+      <Titular desde={4.0} hasta={7.75} size={tsz} style={tit}>
         Cada jugador <span style={{color: C.lime}}>lo sabe</span>
       </Titular>
       {/* iPhone con aviso push */}
       {tel > 0 && (
-        <div style={{position: 'absolute', left: 1290, top: 150 + (1 - tel) * 900 + telOut * 950, perspective: 1600}}>
+        <div style={{position: 'absolute', left: V ? vx(350) : 1290, top: (V ? vy(850) : 150) + (1 - tel) * 900 + telOut * 950, perspective: 1600}}>
           <div style={{transform: `rotateY(${keys(t, [[3.6, -28], [8, -12]], ease.outCubic)}deg) rotateX(${keys(t, [[3.6, 10], [8, 4]])}deg) rotateZ(4deg)`}}>
-            <IPhone w={400}>
+            <IPhone w={V ? 370 : 400}>
               <div style={{position: 'absolute', top: 130, width: '100%', textAlign: 'center', fontFamily: F.body, fontWeight: 700, fontSize: 92, color: 'rgba(244,245,241,0.9)', letterSpacing: '-0.02em'}}>18:02</div>
               <div style={{position: 'absolute', top: 108, width: '100%', textAlign: 'center', fontFamily: F.body, fontWeight: 700, fontSize: 20, color: C.muted}}>jueves, 12</div>
               {noti > 0.001 && (

@@ -8,6 +8,7 @@ cargarFuentes();
 
 export const Root: React.FC = () => (
   <>
-    <Composition id="ZyraPromo" component={Promo} durationInFrames={tl.duracion * tl.fps} fps={tl.fps} width={1920} height={1080} />
+    <Composition id="ZyraPromo" component={Promo} durationInFrames={tl.duracion * tl.fps} fps={tl.fps} width={1920} height={1080} defaultProps={{vertical: false}} />
+    <Composition id="ZyraPromoVertical" component={Promo} durationInFrames={tl.duracion * tl.fps} fps={tl.fps} width={1080} height={1920} defaultProps={{vertical: true}} />
   </>
 );

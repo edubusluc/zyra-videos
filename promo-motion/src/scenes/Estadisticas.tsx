@@ -5,15 +5,19 @@ import {C, F, limeA, snpA} from '../theme';
 import {Fondo} from '../components/Fondo';
 import {Titular} from '../components/Texto';
 import {fmt} from '../datos';
+import {useVertical, vx, vy} from '../formato';
 
 const PWD = 820;
 const PHT = 440;
-const POS = [
+const POS_H = [
   {x: 120, y: 100},
   {x: 980, y: 100},
   {x: 120, y: 580},
   {x: 980, y: 580},
 ];
+// vertical: una columna de cuatro paneles
+const POS_V = [0, 1, 2, 3].map((i) => ({x: vx(130), y: vy(40 + i * 470)}));
+let POS = POS_H;
 const centro = (i: number) => [POS[i].x + PWD / 2, POS[i].y + PHT / 2];
 export const T_PANEL = [0.25, 2.65, 4.65, 6.65];
 
@@ -248,33 +252,40 @@ const PanelClutch: React.FC<{t: number}> = ({t}) => {
 
 export const Estadisticas: React.FC = () => {
   const t = useT();
+  const V = useVertical();
+  POS = V ? POS_V : POS_H;
+  const SF = V ? 1.14 : 1.5; // escala con foco
+  const vista0: [number, number, number] = V ? [960, vy(965), 0.8] : [960, 560, 0.94];
+  const tit = V ? {left: vx(72), top: vy(1390)} : {left: 160, top: 922};
+  const tsz = V ? 80 : 92;
   const foco = (i: number) => centro(i);
   const FOCO: [number, number, number, number][] = [
     // t, cx, cy, escala
-    [0, ...foco(0), 1.9] as [number, number, number, number],
-    [0.6, ...foco(0), 1.5] as [number, number, number, number],
-    [2.2, ...foco(0), 1.5] as [number, number, number, number],
-    [2.65, ...foco(1), 1.5] as [number, number, number, number],
-    [4.2, ...foco(1), 1.5] as [number, number, number, number],
-    [4.65, ...foco(2), 1.5] as [number, number, number, number],
-    [6.2, ...foco(2), 1.5] as [number, number, number, number],
-    [6.65, ...foco(3), 1.5] as [number, number, number, number],
-    [7.3, ...foco(3), 1.5] as [number, number, number, number],
-    [8.1, 960, 560, 0.94] as [number, number, number, number],
-    [9, 960, 560, 0.9] as [number, number, number, number],
+    [0, ...foco(0), SF * 1.27] as [number, number, number, number],
+    [0.6, ...foco(0), SF] as [number, number, number, number],
+    [2.2, ...foco(0), SF] as [number, number, number, number],
+    [2.65, ...foco(1), SF] as [number, number, number, number],
+    [4.2, ...foco(1), SF] as [number, number, number, number],
+    [4.65, ...foco(2), SF] as [number, number, number, number],
+    [6.2, ...foco(2), SF] as [number, number, number, number],
+    [6.65, ...foco(3), SF] as [number, number, number, number],
+    [7.3, ...foco(3), SF] as [number, number, number, number],
+    [8.1, vista0[0], vista0[1], vista0[2]] as [number, number, number, number],
+    [9, vista0[0], vista0[1], vista0[2] * 0.96] as [number, number, number, number],
   ];
   const cx = keys(t, FOCO.map((f) => [f[0], f[1]] as [number, number]), ease.inOutCubic);
   const cy = keys(t, FOCO.map((f) => [f[0], f[2]] as [number, number]), ease.inOutCubic);
   const S = keys(t, FOCO.map((f) => [f[0], f[3]] as [number, number]), ease.inOutCubic);
   const entra = ease.outCubic(p(t, 0, 0.5));
   const salida = ease.inCubic(p(t, 8.5, 9));
-  const ry = keys(t, [[0, -8], [2.4, 6], [4.4, -6], [6.4, 6], [8.1, 0]], ease.inOutSine);
+  const ry = keys(t, [[0, -8], [2.4, 6], [4.4, -6], [6.4, 6], [8.1, 0]], ease.inOutSine) * (V ? 0.6 : 1);
   const vista = keys(t, [[7.2, 0], [7.8, 1]]);
   const visD = (i: number) => {
     const foc = [0, 2.65, 4.65, 6.65];
     const fin = [2.45, 4.45, 6.45, 99];
     const a = clamp(Math.min((t - foc[i] + 0.45) / 0.3, (fin[i] - t) / 0.3));
-    return Math.max(0.22 + 0.78 * a, vista);
+    const base = V ? 0.1 : 0.22;
+    return Math.max(base + (1 - base) * a, vista);
   };
   const activo = (i: number) => (t >= T_PANEL[i] - 0.3 && (i === 3 || t < T_PANEL[i + 1] - 0.3) && t < 7.4 ? 1 : 0);
   return (
@@ -298,16 +309,16 @@ export const Estadisticas: React.FC = () => {
           </div>
         </div>
       </AbsoluteFill>
-      <Titular desde={0.3} hasta={2.3} size={92} style={{left: 160, top: 922}}>
+      <Titular desde={0.3} hasta={2.3} size={tsz} style={tit}>
         Evolución
       </Titular>
-      <Titular desde={2.7} hasta={4.3} size={92} style={{left: 160, top: 922}}>
+      <Titular desde={2.7} hasta={4.3} size={tsz} style={tit}>
         Rendimiento
       </Titular>
-      <Titular desde={4.7} hasta={6.3} size={92} style={{left: 160, top: 922}}>
+      <Titular desde={4.7} hasta={6.3} size={tsz} style={tit}>
         Parejas <span style={{color: C.lime}}>que ganan</span>
       </Titular>
-      <Titular desde={6.7} hasta={7.5} size={92} style={{left: 160, top: 922}}>
+      <Titular desde={6.7} hasta={7.5} size={tsz} style={tit}>
         Momentos <span style={{color: C.lime}}>decisivos</span>
       </Titular>
     </AbsoluteFill>

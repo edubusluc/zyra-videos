@@ -6,6 +6,7 @@ import {Fondo} from '../components/Fondo';
 import {Titular, Chip} from '../components/Texto';
 import {TarjetaJugador} from '../components/Jugador';
 import {JUGADORES, Pos} from '../datos';
+import {useVertical, vx, vy} from '../formato';
 
 const COLS: Pos[] = ['DERECHA', 'REVÉS', 'MIXTO'];
 const CX = [470, 960, 1450];
@@ -15,9 +16,14 @@ const DY = 100;
 
 export const Equipo: React.FC = () => {
   const t = useT();
+  const V = useVertical();
+  // vertical: DERECHA y MIXTO en la columna izquierda (MIXTO debajo), REVÉS a la derecha
+  const colX = V ? [vx(290), vx(750), vx(290)] : CX;
+  const colY = V ? [vy(560), vy(560), vy(560) + 6 * DY + 110] : [Y0, Y0, Y0];
+  const tituloPos = V ? {left: vx(72), top: vy(300)} : {left: 160, top: 120};
   const rx = keys(t, [[0, 26], [1.6, 14], [6.6, 10], [7.5, 48]], ease.inOutCubic);
   const ry = keys(t, [[0, -10], [6.6, 4]], ease.inOutSine);
-  const sc = keys(t, [[0, 1.2], [6.6, 1.12], [7.5, 0.9]], ease.inOutCubic);
+  const sc = V ? keys(t, [[0, 1.04], [6.6, 1.0], [7.5, 0.8]], ease.inOutCubic) : keys(t, [[0, 1.2], [6.6, 1.12], [7.5, 0.9]], ease.inOutCubic);
   const salida = ease.inCubic(p(t, 6.9, 7.5));
   const compacta = ease.inOutCubic(p(t, 5.1, 5.8));
 
@@ -42,21 +48,21 @@ export const Equipo: React.FC = () => {
         />
       </AbsoluteFill>
 
-      <Titular desde={0.15} hasta={4.4} size={104} style={{left: 160, top: 120}}>
+      <Titular desde={0.15} hasta={4.4} size={104} style={tituloPos}>
         Tu <span style={{color: C.lime}}>equipo</span>
       </Titular>
-      <Titular desde={4.5} hasta={7.2} size={104} style={{left: 160, top: 120}}>
+      <Titular desde={4.5} hasta={7.2} size={V ? 92 : 104} style={tituloPos}>
         Todo en <span style={{color: C.lime}}>un sitio</span>
       </Titular>
 
       <AbsoluteFill style={{perspective: 1800, perspectiveOrigin: '50% 30%', opacity: 1 - 0.85 * salida}}>
-        <div style={{position: 'absolute', inset: 0, transformStyle: 'preserve-3d', transform: `rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`, transformOrigin: '50% 58%'}}>
+        <div style={{position: 'absolute', inset: 0, transformStyle: 'preserve-3d', transform: `rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`, transformOrigin: V ? '50% 70%' : '50% 58%'}}>
           {/* cabeceras de columna */}
           {COLS.map((c, i) => {
             const k = spring(t - 1.7 - i * 0.08);
             const n = JUGADORES.filter((j) => j.pos === c && (!j.baja || t < 5.1)).length;
             return (
-              <div key={c} style={{position: 'absolute', left: CX[i] - CW / 2, top: Y0 - 72, opacity: clamp(k), transform: `translateY(${(1 - k) * 20}px)`, display: 'flex', gap: 10, alignItems: 'center'}}>
+              <div key={c} style={{position: 'absolute', left: colX[i] - CW / 2, top: colY[i] - 72, opacity: clamp(k), transform: `translateY(${(1 - k) * 20}px)`, display: 'flex', gap: 10, alignItems: 'center'}}>
                 <Chip tone={i === 0 ? 'lime' : 'dark'} size={17}>
                   {c}
                 </Chip>
@@ -71,14 +77,14 @@ export const Equipo: React.FC = () => {
             const filaCompacta = enCol.filter((o) => !o.baja).indexOf(j);
             const fy = j.baja ? fila : lerp(fila, filaCompacta, compacta);
             // posición desordenada de aterrizaje
-            const sx = 260 + rnd(idx * 4.1) * 1400;
-            const sy = 330 + rnd(idx * 2.9 + 3) * 560;
+            const sx = V ? vx(230 + rnd(idx * 4.1) * 620) : 260 + rnd(idx * 4.1) * 1400;
+            const sy = V ? vy(520 + rnd(idx * 2.9 + 3) * 900) : 330 + rnd(idx * 2.9 + 3) * 560;
             const srot = (rnd(idx * 6.3) - 0.5) * 30;
             const caida = t - (0.15 + idx * 0.085);
             const kc = spring(caida, {stiff: 140, damp: 16});
             const kord = ease.inOutCubic(p(t, 1.55 + col * 0.06 + fila * 0.04, 2.45 + col * 0.06 + fila * 0.04));
-            const x = lerp(sx, CX[col], kord) - CW / 2;
-            const y = lerp(sy, Y0 + fy * DY, kord);
+            const x = lerp(sx, colX[col], kord) - CW / 2;
+            const y = lerp(sy, colY[col] + fy * DY, kord);
             const rot = lerp(srot, 0, kord);
             const z = (1 - kc) * 700;
             const snp = Math.round(j.snp * ease.outCubic(p(t, 1.9 + idx * 0.03, 3.2 + idx * 0.03)));

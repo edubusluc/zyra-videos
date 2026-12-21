@@ -6,6 +6,7 @@ import {Fondo} from '../components/Fondo';
 import {Titular, Chip} from '../components/Texto';
 import {Avatar} from '../components/Jugador';
 import {ACTIVOS, CONVOCADOS} from '../datos';
+import {useVertical, vx, vy} from '../formato';
 
 // Rejilla de respuestas (12 jugadores activos)
 const GX = 930;
@@ -23,7 +24,8 @@ export const tRespuesta = (i: number) => {
 const PX = 140;
 const PY = 545;
 export const tLlegada = (k: number) => 4.15 + k * 0.11;
-const hueco = (k: number) => ({x: PX + 40 + (k % 5) * 116, y: PY + 110 + Math.floor(k / 5) * 130});
+const hueco = (k: number, px = PX, py = PY, dy = 130, y0 = 110) => ({x: px + 40 + (k % 5) * 116, y: py + y0 + Math.floor(k / 5) * dy});
+const celdaV = (i: number) => ({x: vx(90 + (i % 4) * 230), y: vy(690 + Math.floor(i / 4) * 165)});
 
 const RESP = {
   SI: {txt: 'Sí', tone: 'lime' as const},
@@ -33,9 +35,16 @@ const RESP = {
 
 export const Convocatoria: React.FC = () => {
   const t = useT();
+  const V = useVertical();
+  const px = V ? vx(220) : PX;
+  const py = V ? vy(1215) : PY;
+  const org = V ? {x: vx(540), y: vy(560)} : ORIGEN;
+  const cel = V ? celdaV : celda;
+  const tit = V ? {left: vx(72), top: vy(250)} : {left: 160, top: 112};
+  const tsz = V ? 74 : 96;
   const entra = ease.outExpo(p(t, 0.05, 0.9));
   const sube = ease.inOutCubic(p(t, 3.7, 4.2));
-  const cardY = lerp(300, 250, sube);
+  const cardY = V ? vy(375) : lerp(300, 250, sube);
   const salida = ease.inCubic(p(t, 6.9, 7.5));
   const respondidos = ACTIVOS.map((_, i) => t >= tRespuesta(i));
   const cuenta = (r: string) => ACTIVOS.filter((j, i) => j.resp === r && respondidos[i]).length;
@@ -48,7 +57,7 @@ export const Convocatoria: React.FC = () => {
   return (
     <AbsoluteFill style={{opacity: 1 - salida * 0.0}}>
       <Fondo glow={0.07} glowX={35} glowY={45} />
-      <Titular desde={0.2} hasta={3.8} size={96} style={{left: 160, top: 112}}>
+      <Titular desde={0.2} hasta={3.8} size={tsz} style={tit}>
         Disponibilidad
       </Titular>
 
@@ -58,14 +67,14 @@ export const Convocatoria: React.FC = () => {
           const k = clamp((onda - o) / (1 - o));
           if (k <= 0) return null;
           const r = 60 + 1300 * ease.outCubic(k);
-          return <div key={i} style={{position: 'absolute', left: ORIGEN.x - r, top: ORIGEN.y - r, width: 2 * r, height: 2 * r, borderRadius: '50%', border: `2px solid ${limeA(0.55 * (1 - k))}`}} />;
+          return <div key={i} style={{position: 'absolute', left: org.x - r, top: org.y - r, width: 2 * r, height: 2 * r, borderRadius: '50%', border: `2px solid ${limeA(0.55 * (1 - k))}`}} />;
         })}
 
       {/* tarjeta de enfrentamiento */}
       <div
         style={{
           position: 'absolute',
-          left: PX,
+          left: px,
           top: cardY,
           width: 640,
           transform: `translateX(${(1 - entra) * -120}px)`,
@@ -95,10 +104,10 @@ export const Convocatoria: React.FC = () => {
         <div
           style={{
             position: 'absolute',
-            left: PX,
-            top: PY - 140 + 140 * sube + 0,
+            left: px,
+            top: py - 140 + 140 * sube,
             width: 640,
-            height: 380,
+            height: V ? 318 : 380,
             opacity: sube * (1 - salida),
             borderRadius: 24,
             background: C.surface,
@@ -124,7 +133,7 @@ export const Convocatoria: React.FC = () => {
       )}
       {/* botón cerrar convocatoria */}
       {t > 4.6 && (
-        <div style={{position: 'absolute', left: PX, top: 948, opacity: p(t, 4.6, 5.0) * (1 - p(t, 6.3, 6.6)) * (1 - salida), transform: `scale(${1 - 0.06 * Math.sin(pulsa * Math.PI)})`}}>
+        <div style={{position: 'absolute', left: px, top: V ? vy(1546) : 948, opacity: p(t, 4.6, 5.0) * (1 - p(t, 6.3, 6.6)) * (1 - salida), transform: `scale(${1 - 0.06 * Math.sin(pulsa * Math.PI)})`}}>
           <div style={{width: 640, height: 76, borderRadius: 18, background: C.lime, color: C.ink, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: F.body, fontWeight: 800, fontSize: 24, letterSpacing: '0.08em'}}>CERRAR CONVOCATORIA</div>
           {pulsa > 0 && pulsa < 1 && <div style={{position: 'absolute', left: 320 - 200 * pulsa, top: 38 - 200 * pulsa, width: 400 * pulsa, height: 400 * pulsa, borderRadius: '50%', border: `3px solid ${limeA(1 - pulsa)}`}} />}
         </div>
@@ -132,18 +141,18 @@ export const Convocatoria: React.FC = () => {
 
       {/* jugadores */}
       {ACTIVOS.map((j, i) => {
-        const c = celda(i);
+        const c = cel(i);
         const kin = spring(t - 0.35 - i * 0.04);
         const tr = tRespuesta(i);
         const kr = spring(t - tr, {stiff: 300, damp: 16});
         const k = CONVOCADOS.indexOf(j);
         const vuelo = k >= 0 ? ease.inOutCubic(p(t, tLlegada(k), tLlegada(k) + 0.45)) : 0;
-        const h = k >= 0 ? hueco(k) : c;
+        const h = k >= 0 ? (V ? hueco(k, px, py, 112, 92) : hueco(k)) : c;
         const arco = Math.sin(vuelo * Math.PI) * -90;
         const sz = lerp(96, 76, vuelo);
         const x = lerp(c.x + 85 - 48, h.x, vuelo);
         const y = lerp(c.y + 10, h.y, vuelo) + arco;
-        const apagado = k < 0 ? p(t, 3.9, 4.3) : 0;
+        const apagado = k < 0 ? p(t, 3.9, 4.3) * (V ? 1.43 : 1) : 0;
         const r = RESP[j.resp];
         return (
           <div key={j.n} style={{position: 'absolute', left: x, top: y, opacity: clamp(kin) * (1 - 0.7 * apagado) * (1 - salida), transform: `scale(${0.6 + 0.4 * clamp(kin)})`, width: sz, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
@@ -162,7 +171,7 @@ export const Convocatoria: React.FC = () => {
         );
       })}
 
-      <Titular desde={3.9} hasta={7.3} size={96} style={{left: 160, top: 112}}>
+      <Titular desde={3.9} hasta={7.3} size={tsz} style={tit}>
         Convocatoria <span style={{color: C.lime}}>en segundos</span>
       </Titular>
     </AbsoluteFill>

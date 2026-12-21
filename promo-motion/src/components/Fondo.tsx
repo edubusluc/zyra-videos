@@ -1,15 +1,20 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {C, limeA} from '../theme';
+import {useVertical, DX} from '../formato';
 
 /** Fondo común: negro cálido de la marca, luz lima muy sutil, viñeta y grano de película. */
-export const Fondo: React.FC<{glow?: number; glowX?: number; glowY?: number}> = ({glow = 0.08, glowX = 50, glowY = 45}) => (
+export const Fondo: React.FC<{glow?: number; glowX?: number; glowY?: number}> = ({glow = 0.08, glowX = 50, glowY = 45}) => {
+  const v = useVertical();
+  return (
   <AbsoluteFill
     style={{
+      ...(v ? {top: -DX, bottom: -DX, left: DX, right: DX} : {}),
       background: `radial-gradient(ellipse 70% 60% at ${glowX}% ${glowY}%, ${limeA(glow)} 0%, rgba(0,0,0,0) 60%), radial-gradient(ellipse 120% 90% at 50% 0%, #181a15 0%, ${C.bg} 65%)`,
     }}
   />
-);
+  );
+};
 
 export const Acabado: React.FC = () => {
   const f = useCurrentFrame();

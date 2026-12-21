@@ -13,6 +13,7 @@ import {Resultados} from './scenes/Resultados';
 import {Estadisticas} from './scenes/Estadisticas';
 import {Cierre} from './scenes/Cierre';
 import {p} from './anim';
+import {Lienzo} from './formato';
 
 const ESCENAS: [keyof typeof tl.escenas, React.FC][] = [
   ['sabado', Sabado],
@@ -26,14 +27,14 @@ const ESCENAS: [keyof typeof tl.escenas, React.FC][] = [
 ];
 
 /** Firma de esquina: la Z que queda tras la escena 2 y acompaña hasta el cierre. */
-const Firma: React.FC = () => {
+const Firma: React.FC<{vertical: boolean}> = ({vertical}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = f / fps;
   const op = p(t, 13, 13.05) * (1 - p(t, 49.0, 49.4));
   if (op <= 0) return null;
   return (
-    <div style={{position: 'absolute', left: 64, top: 60, opacity: op * 0.9}}>
+    <div style={{position: 'absolute', left: vertical ? 72 : 64, top: vertical ? 150 : 60, opacity: op * 0.9}}>
       <ZPlana h={46} />
     </div>
   );
@@ -41,10 +42,11 @@ const Firma: React.FC = () => {
 
 const hayMezcla = () => getStaticFiles().some((f) => f.name === 'audio/mezcla.wav');
 
-export const Promo: React.FC = () => {
+export const Promo: React.FC<{vertical?: boolean}> = ({vertical = false}) => {
   const {fps} = useVideoConfig();
   return (
     <AbsoluteFill style={{background: C.bg}}>
+      <Lienzo vertical={vertical}>
       {ESCENAS.map(([id, Comp]) => {
         const e = tl.escenas[id];
         return (
@@ -53,7 +55,8 @@ export const Promo: React.FC = () => {
           </Sequence>
         );
       })}
-      <Firma />
+      </Lienzo>
+      <Firma vertical={vertical} />
       <Acabado />
       {hayMezcla() && <Audio src={staticFile('audio/mezcla.wav')} />}
     </AbsoluteFill>

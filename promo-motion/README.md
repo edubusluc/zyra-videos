@@ -55,7 +55,7 @@ cd promo-motion
 npm install
 pip install numpy scipy        # solo para regenerar el audio
 python3 scripts/audio.py       # música + efectos + voz -> public/audio/mezcla.wav
-npm run render                 # -> out/zyra-promo-16x9.mp4
+npm run render                 # -> out/zyra-promo-16x9.mp4 (render en 4 procesos)
 npm run studio                 # previsualizar y editar en el navegador
 ```
 
@@ -70,8 +70,12 @@ Sustituye `public/audio/voz/0N.wav` (48 kHz, sin silencios en los extremos), aju
 Para usar otra pista con licencia, sustituye la llamada a `musica()` por la lectura de ese archivo
 (48 kHz) y regenera la mezcla.
 
-## Versión vertical 9:16
-Cada escena está compuesta en coordenadas absolutas de 1920 × 1080 con componentes reutilizables
-(Club, Pista, Logo, tarjetas, paneles). Para el 9:16 se añadirá una composición `ZyraPromoVertical`
-de 1080 × 1920 que reutiliza `timeline.json`, el audio y los componentes, recolocando cada escena
-(las 5 pistas en columna, los paneles de estadísticas de uno en uno, el iPhone centrado).
+## Versión vertical 9:16 (TikTok, Reels)
+Composición `ZyraPromoVertical` (1080 × 1920), con los mismos tiempos, audio y componentes.
+Las escenas se dibujan en un lienzo virtual de 1920 × 1080 centrado en la pantalla (`src/formato.tsx`);
+cada escena recoloca sus elementos con `useVertical()` y respeta la zona segura de TikTok
+(arriba 240, abajo 300, lados 72).
+
+```bash
+CHROME=/ruta/a/chromium bash scripts/render.sh ZyraPromoVertical out/zyra-promo-9x16.mp4 4
+```

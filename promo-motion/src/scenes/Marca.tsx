@@ -6,7 +6,8 @@ import {Pista, PISTA_W, PISTA_H, M} from '../components/Pista';
 import {Fondo} from '../components/Fondo';
 import {LogoZ} from '../components/Logo';
 import {Escenario, BurbujaMsg, CAM_SABADO} from './Sabado';
-import {BURBUJAS} from './burbujas';
+import {burbujas} from './burbujas';
+import {useVertical, vx, vy} from '../formato';
 
 type Pt = [number, number];
 
@@ -57,12 +58,14 @@ const piezaEn = (i: number, k: number): Pt[] => {
 
 export const Marca: React.FC = () => {
   const t = useT();
+  const V = useVertical();
+  const BURBUJAS = burbujas(V);
   const T0 = 8.5;
   // cámara: continúa la de la escena 1 y sube a vista cenital
   const rx = keys(t, [[0, keys(T0, CAM_SABADO.rx)], [0.95, 0]], ease.inOutCubic);
   const rz = keys(t, [[0, keys(T0, CAM_SABADO.rz)], [0.95, 0]], ease.inOutCubic);
-  const s = keys(t, [[0, keys(T0, CAM_SABADO.s)], [0.95, SC_PISTA]], ease.inOutCubic);
-  const cy = keys(t, [[0, 600], [0.95, CY]]);
+  const s = keys(t, [[0, keys(T0, CAM_SABADO.s) * (V ? 1.25 : 1)], [0.95, SC_PISTA]], ease.inOutCubic);
+  const cy = keys(t, [[0, V ? 640 : 600], [0.95, CY]]);
   const blur = keys(t, [[0, 5], [0.45, 0]]) + 4 * ease.inCubic(p(t, 1.2, 2.4));
   const pistaOp = 1 - 0.85 * p(t, 1.0, 2.3);
 
@@ -82,8 +85,8 @@ export const Marca: React.FC = () => {
   const out = ease.inOutCubic(p(t, 3.85, 4.5));
   const firmaH = 46;
   const zH = lerp(LH * push, firmaH, out);
-  const zCx = lerp(960, 64 + (firmaH * LOGO_VB.w) / LOGO_VB.h / 2, out);
-  const zCy = lerp(LY + LH / 2, 60 + firmaH / 2, out);
+  const zCx = lerp(960, (V ? vx(72) : 64) + (firmaH * LOGO_VB.w) / LOGO_VB.h / 2, out);
+  const zCy = lerp(LY + LH / 2, (V ? vy(150) : 60) + firmaH / 2, out);
 
   const letras = 'ZYRA'.split('');
   const palabraOut = ease.inCubic(p(t, 3.8, 4.2));
