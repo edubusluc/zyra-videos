@@ -1,0 +1,23 @@
+{
+  "name": "zyra-promo-motion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vídeo promocional motion graphics de ZYRA (16:9 y 9:16). Proyecto independiente.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "audio": "python3 scripts/audio.py",
+    "render": "bash scripts/render.sh ZyraPromo out/zyra-promo-16x9.mp4 4",
+    "typecheck": "tsc --noEmit",
+    "historias": "bash scripts/historias.sh 4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.536",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.536"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.0",
+    "typescript": "5.9.3"
+  }
+}
