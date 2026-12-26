@@ -15,7 +15,7 @@ import {Cierre} from './scenes/Cierre';
 import {p} from './anim';
 import {Lienzo} from './formato';
 
-const ESCENAS: [keyof typeof tl.escenas, React.FC][] = [
+export const ESCENAS: [keyof typeof tl.escenas, React.FC][] = [
   ['sabado', Sabado],
   ['marca', Marca],
   ['equipo', Equipo],

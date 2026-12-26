@@ -81,19 +81,24 @@ CHROME=/ruta/a/chromium bash scripts/render.sh ZyraPromoVertical out/zyra-promo-
 ```
 
 ## Historias de TikTok (9:16, máx. 15 s)
-`src/historias.json` define cinco historias; cada una une un tramo del vídeo maestro con el cierre
-(«Tu equipo, bajo control» + App Store + «Ya disponible en iOS»). Los cortes caen en el pulso de la
-música (múltiplos de 0,5 s) y el audio sale recortado de `mezcla.wav` (`scripts/historias.py`).
+Cinco historias con el mismo hilo: **problema** (escena nueva en rojo, `src/scenes/Problemas.tsx`) →
+**solución** (tramo de una escena del vídeo grande, acelerado o ralentizado para encajar) →
+**cierre** («Tu equipo, bajo control», App Store y «Ya disponible en iOS»). Guion:
+https://claude.ai/artifact/9GPxr48Z8s9181bFi8EvCp
 
-| Historia | Tramo | Duración |
+| Historia | Problema (voz) | Solución (voz · escena) |
 |---|---|---|
-| 1-caos-del-sabado | 0,4–8,5 s + cierre | 15,0 s |
-| 2-tu-plantilla | 13,0–20,5 s + cierre | 14,4 s |
-| 3-convocatoria | 20,5–28,0 s + cierre | 14,4 s |
-| 4-parejas | 28,0–36,0 s + cierre | 14,9 s |
-| 5-estadisticas | 40,0–48,0 s + cierre | 14,9 s |
+| 1-quien-viene | P1 · 120 mensajes | 04 · Convocatoria |
+| 2-plantilla | P2 · la libreta | 03 · Tu equipo |
+| 3-parejas | P3 · todos con el mismo | 05 · Parejas |
+| 4-resultados | P4 · ¿cómo quedó? | S4 · Resultados |
+| 5-estadisticas | P5 · ¿quién rinde? | S5 · Estadísticas |
+
+`scripts/historias.py` mide las voces (`public/audio/voz/P*.wav`, `S*.wav`), acorta pausas largas,
+acelera la voz sin cambiar el tono solo si no cabe en 15 s, escribe los tiempos en `src/historias.json`
+y mezcla el audio de cada historia (música original, efectos y voz) en `public/audio/historias/`.
+`useT()` lee `RelojCtx` (`src/anim.ts`) para reproducir un tramo de escena desde otro punto y a otra velocidad.
 
 ```bash
 CHROME=/ruta/a/chromium bash scripts/historias.sh 4   # -> out/historias/<id>.mp4
 ```
-Para añadir otra, añade una entrada con sus `tramos` en `historias.json`.

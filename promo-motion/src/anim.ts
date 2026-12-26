@@ -1,10 +1,15 @@
+import {createContext, useContext} from 'react';
 import {useCurrentFrame, useVideoConfig} from 'remotion';
+
+/** Reloj de escena: las historias reproducen un tramo de una escena desde `t0` y a `k` veces la velocidad. */
+export const RelojCtx = createContext<{t0: number; k: number}>({t0: 0, k: 1});
 
 /** Segundos locales de la secuencia actual. */
 export const useT = () => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
-  return f / fps;
+  const {t0, k} = useContext(RelojCtx);
+  return t0 + (f / fps) * k;
 };
 
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));

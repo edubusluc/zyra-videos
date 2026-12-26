@@ -1,10 +1,96 @@
 {
-  "nota": "Historias de TikTok (9:16, máx. 15 s). Cada una une tramos del vídeo maestro (segundos de timeline.json). Los cortes caen en el pulso de la música (múltiplos de 0,5 s).",
-  "historias": [
-    {"id": "1-caos-del-sabado", "titulo": "El caos del sábado", "tramos": [[0.4, 8.5], [49.0, 55.9]]},
-    {"id": "2-tu-plantilla", "titulo": "Tu plantilla", "tramos": [[13.0, 20.5], [49.0, 55.9]]},
-    {"id": "3-convocatoria", "titulo": "Convocatoria", "tramos": [[20.5, 28.0], [49.0, 55.9]]},
-    {"id": "4-parejas", "titulo": "Parejas y aviso", "tramos": [[28.0, 36.0], [49.0, 55.9]]},
-    {"id": "5-estadisticas", "titulo": "Estadísticas", "tramos": [[40.0, 48.0], [49.0, 55.9]]}
-  ]
+ "nota": "Generado por scripts/historias.py. Fotogramas a 60 fps.",
+ "historias": [
+  {
+   "id": "1-quien-viene",
+   "problema": "P1",
+   "escena": "convocatoria",
+   "tramo": [
+    0.3,
+    7.3
+   ],
+   "corte1": 292,
+   "corte2": 547,
+   "fin": 868,
+   "marcas": [
+    0.2,
+    2.2
+   ],
+   "cierreT0": 0.55,
+   "velocidadVoz": 1.0
+  },
+  {
+   "id": "2-plantilla",
+   "problema": "P2",
+   "escena": "equipo",
+   "tramo": [
+    0.2,
+    7.3
+   ],
+   "corte1": 255,
+   "corte2": 601,
+   "fin": 896,
+   "marcas": [
+    0.2,
+    1.725,
+    3.001
+   ],
+   "cierreT0": 0.55,
+   "velocidadVoz": 1.108
+  },
+  {
+   "id": "3-parejas",
+   "problema": "P3",
+   "escena": "parejas",
+   "tramo": [
+    0.8,
+    7.6
+   ],
+   "corte1": 236,
+   "corte2": 579,
+   "fin": 896,
+   "marcas": [
+    0.2,
+    1.726
+   ],
+   "cierreT0": 0.55,
+   "velocidadVoz": 1.016
+  },
+  {
+   "id": "4-resultados",
+   "problema": "P4",
+   "escena": "resultados",
+   "tramo": [
+    0.2,
+    3.9
+   ],
+   "corte1": 284,
+   "corte2": 586,
+   "fin": 895,
+   "marcas": [
+    0.2,
+    1.9
+   ],
+   "cierreT0": 0.55,
+   "velocidadVoz": 1.047
+  },
+  {
+   "id": "5-estadisticas",
+   "problema": "P5",
+   "escena": "estadisticas",
+   "tramo": [
+    0.3,
+    8.4
+   ],
+   "corte1": 227,
+   "corte2": 577,
+   "fin": 895,
+   "marcas": [
+    0.2,
+    1.559
+   ],
+   "cierreT0": 0.55,
+   "velocidadVoz": 1.01
+  }
+ ]
 }
