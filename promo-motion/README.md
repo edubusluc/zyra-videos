@@ -79,3 +79,21 @@ cada escena recoloca sus elementos con `useVertical()` y respeta la zona segura 
 ```bash
 CHROME=/ruta/a/chromium bash scripts/render.sh ZyraPromoVertical out/zyra-promo-9x16.mp4 4
 ```
+
+## Historias de TikTok (9:16, máx. 15 s)
+`src/historias.json` define cinco historias; cada una une un tramo del vídeo maestro con el cierre
+(«Tu equipo, bajo control» + App Store + «Ya disponible en iOS»). Los cortes caen en el pulso de la
+música (múltiplos de 0,5 s) y el audio sale recortado de `mezcla.wav` (`scripts/historias.py`).
+
+| Historia | Tramo | Duración |
+|---|---|---|
+| 1-caos-del-sabado | 0,4–8,5 s + cierre | 15,0 s |
+| 2-tu-plantilla | 13,0–20,5 s + cierre | 14,4 s |
+| 3-convocatoria | 20,5–28,0 s + cierre | 14,4 s |
+| 4-parejas | 28,0–36,0 s + cierre | 14,9 s |
+| 5-estadisticas | 40,0–48,0 s + cierre | 14,9 s |
+
+```bash
+CHROME=/ruta/a/chromium bash scripts/historias.sh 4   # -> out/historias/<id>.mp4
+```
+Para añadir otra, añade una entrada con sus `tramos` en `historias.json`.

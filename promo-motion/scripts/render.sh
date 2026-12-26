@@ -5,6 +5,7 @@
 # se unen los tramos sin recomprimir y se añade la mezcla de audio.
 # Uso: scripts/render.sh [composición] [salida] [procesos]
 #   CHROME=/ruta/a/chromium scripts/render.sh ZyraPromo out/zyra-promo-16x9.mp4 4
+#   FRAMES y AUDIO (variables de entorno) cambian la duración y la pista de audio (historias.sh).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 COMP=${1:-ZyraPromo}
@@ -14,7 +15,8 @@ BROWSER=()
 if [ -n "${CHROME:-}" ]; then BROWSER=(--browser-executable="$CHROME" --chrome-mode=chrome-for-testing); fi
 TMP=$(mktemp -d)
 npx remotion bundle src/index.ts --out-dir="$TMP/bundle" >/dev/null
-FRAMES=$(node -e "const t=require('./src/timeline.json');console.log(t.duracion*t.fps)")
+FRAMES=${FRAMES:-$(node -e "const t=require('./src/timeline.json');console.log(t.duracion*t.fps)")}
+AUDIO=${AUDIO:-public/audio/mezcla.wav}
 CH=$(( (FRAMES + P - 1) / P ))
 for i in $(seq 0 $((P-1))); do
   a=$((i*CH)); b=$(( (i+1)*CH - 1 )); [ $b -ge $FRAMES ] && b=$((FRAMES-1))
@@ -24,7 +26,7 @@ done
 wait
 for i in $(seq 0 $((P-1))); do echo "file '$TMP/parte$i.mp4'"; done > "$TMP/lista.txt"
 mkdir -p "$(dirname "$OUT")"
-ffmpeg -v error -y -f concat -safe 0 -i "$TMP/lista.txt" -i public/audio/mezcla.wav \
+ffmpeg -v error -y -f concat -safe 0 -i "$TMP/lista.txt" -i "$AUDIO" \
   -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -movflags +faststart -shortest "$OUT"
 rm -rf "$TMP"
 echo "OK -> $OUT"

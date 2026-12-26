@@ -7,7 +7,8 @@
     "studio": "remotion studio src/index.ts",
     "audio": "python3 scripts/audio.py",
     "render": "bash scripts/render.sh ZyraPromo out/zyra-promo-16x9.mp4 4",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "historias": "bash scripts/historias.sh 4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.536",

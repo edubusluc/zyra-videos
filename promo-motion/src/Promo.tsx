@@ -42,10 +42,11 @@ const Firma: React.FC<{vertical: boolean}> = ({vertical}) => {
 
 const hayMezcla = () => getStaticFiles().some((f) => f.name === 'audio/mezcla.wav');
 
-export const Promo: React.FC<{vertical?: boolean}> = ({vertical = false}) => {
+/** Capa visual del vídeo maestro (sin acabado ni audio): la reutilizan las historias. */
+export const Visual: React.FC<{vertical: boolean}> = ({vertical}) => {
   const {fps} = useVideoConfig();
   return (
-    <AbsoluteFill style={{background: C.bg}}>
+    <>
       <Lienzo vertical={vertical}>
       {ESCENAS.map(([id, Comp]) => {
         const e = tl.escenas[id];
@@ -57,6 +58,14 @@ export const Promo: React.FC<{vertical?: boolean}> = ({vertical = false}) => {
       })}
       </Lienzo>
       <Firma vertical={vertical} />
+    </>
+  );
+};
+
+export const Promo: React.FC<{vertical?: boolean}> = ({vertical = false}) => {
+  return (
+    <AbsoluteFill style={{background: C.bg}}>
+      <Visual vertical={vertical} />
       <Acabado />
       {hayMezcla() && <Audio src={staticFile('audio/mezcla.wav')} />}
     </AbsoluteFill>
